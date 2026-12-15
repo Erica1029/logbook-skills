@@ -56,12 +56,13 @@ chdir($RealBin) or stop('missing installer');
 my $isd= -d 'isd-logbook' ? 1 : 0;
 my $name=$isd ? 'isd-logbook' : 'logbook';
 my $label=$isd ? 'ISD Logbook' : 'Logbook';
+my $version=$isd ? '2.2.0' : '2.1.0';
 my $cross='90_CROSS_COURSE';
 my $book=$isd ? "$cross/LOGBOOK" : 'LOGBOOK';
 my $kit=".agents/skills/$name";
 my @skill=qw(SKILL.md agents/openai.yaml references/guide.md scripts/logbook.pl scripts/reviews.pl scripts/files.pl);
 my @bundle=('install.pl','README.md','project-rules.md','log-guide.md',map {"$name/$_"} @skill);
-push @bundle, 'subjects.tsv', 'Choose-Courses.html' if $isd;
+push @bundle, qw(subjects.tsv Choose-Courses.html chat-titles.tsv Chat-Titles.html) if $isd;
 stop('invalid package') if -d 'logbook' && $isd;
 my %files;
 my %pins;
@@ -77,10 +78,9 @@ for my $p (@bundle) {
     stop("package verification failed · $p") unless ($pins{$p}//'') eq sha256_hex(b($files{$p}));
 }
 stop('unexpected manifest') if scalar keys(%pins) != @bundle;
-if ($verify) {print "VERIFIED $label 2.1.0\n";exit}
 stop('incompatible options') if (!$isd && ($list || defined $codes)) || ($attach && $isd) ||
     ($interactive && (defined($dest) || defined($codes) || $attach)) || ($list && (defined($dest) || $interactive));
-my (%rows,@all,@selected,%term);
+my (%rows,@all,@selected,%term,%title_by_code);
 my @default=qw(SD5512 SD5514 SD5532 SD5538);
 if ($isd) {
     for my $line (split /\n/,$files{'subjects.tsv'}) {
@@ -89,7 +89,22 @@ if ($isd) {
             $code =~ /^(?:SD[0-9]{4}|ABCT5T01)$/ && $p =~ /^[0-9]{2}_\Q$code\E_[A-Za-z0-9_]+$/ && $s =~ /^07_[a-z0-9_]+$/;
         $rows{$code}=[$code,$p,$s,$title,$focus]; $term{$code}=$sem; push @all,$code;
     }
+    # Keep chat aliases separate from academic titles and the installed course schema.
+    for my $line (split /\n/,$files{'chat-titles.tsv'}) {
+        my ($code,$emoji,$alias)=split /\t/,$line,-1;
+        stop('invalid chat title') unless defined($alias) && $line eq "$code\t$emoji\t$alias" &&
+            ($term{$code}//'') eq '2' && !exists($title_by_code{$code}) &&
+            $emoji =~ /^\p{So}\x{FE0F}?$/ && $alias =~ /^[A-Za-z][A-Za-z -]{0,29}$/;
+        $title_by_code{$code}="$emoji $code $alias";
+    }
+    for my $code (@all) {
+        stop('missing semester 2 title') if $term{$code} eq '2' && !$title_by_code{$code};
+        $title_by_code{$code} //= "📚 $code $rows{$code}[3]";
+    }
+    my $slots=()=$files{'Chat-Titles.html'} =~ m{/\* CHAT_CATALOG \*/\[\]}g;
+    stop('invalid title picker') unless $slots==1;
 }
+if ($verify) {print "VERIFIED $label $version\n";exit}
 sub catalog {
     print "\n2026/27 · 计划参考 / Planning only\n";
     my $prev=0;
@@ -109,7 +124,7 @@ if ($assistant && !defined($dest)) {
     $dest="$real/$default_folder";
 }
 if ($interactive) {
-    print "\n$label  2.1.0  /  Mac\n\n只在新文件夹开启。允许的本机 Codex 对话每轮留一两句，私密和只读跳过。\n";
+    print "\n$label  $version  /  Mac\n\n只在新文件夹开启。允许的本机 Codex 对话每轮留一两句，私密和只读跳过。\n";
     print "New folder only. Short local summaries in participating Codex chats. No uploads. Type :q to cancel.\n";
     if ($isd) {
         catalog();
@@ -175,8 +190,24 @@ my $ignore="# Local ledger and unshared material\n/$book/\n/00_INBOX/\n";
 push @dirs,'00_INBOX';
 if ($isd) {
     stage("$book/courses.tsv",join('',map {join("\t",@{$rows{$_}})."\n"} @selected));
+    # Build local copy helpers only. The installer never creates or edits chats.
+    my %chosen=map {$_=>1} @selected;
+    my @picker=map { +{code=>$_, title=>$title_by_code{$_}, name=>$rows{$_}[3],
+                       selected=>($chosen{$_} ? JSON::PP::true : JSON::PP::false)} }
+               (@selected, grep { $term{$_} eq '2' && !$chosen{$_} } @all);
+    my $json=JSON::PP->new->canonical->ascii->encode(\@picker);
+    $json =~ s/</\\u003c/g;
+    my $page=$files{'Chat-Titles.html'};
+    $page =~ s{/\* CHAT_CATALOG \*/\[\]}{$json};
+    stage("$cross/CHAT_TITLES.html",$page);
+    my $titles="# 课程聊天 · Course chats\n\n[复制标题或建聊指令](CHAT_TITLES.html) · [课程导航](KNOWLEDGE_INDEX.md)\n\n".
+        "以下是所选课程的建议标题。侧栏是否已创建，请在 Codex 中核对。\n\n".
+        "| 聊天标题 | 课程全名 |\n| --- | --- |\n".
+        join('',map {"| $title_by_code{$_} | [$rows{$_}[3]](../$rows{$_}[1]/COURSE_CONTEXT.md) |\n"} @selected).
+        "\n在本项目中可以说「按本表为每门课各建一个聊天，已有同课号就跳过，不改名」。若客户端不支持，请手动新建并粘贴标题。\n";
+    stage("$cross/CHAT_TITLES.md",$titles);
     push @dirs,qw(01_ADMIN/programme 01_ADMIN/timetable 01_ADMIN/school_notices);
-    my $nav="# 课程导航 · 2026/27\n\n只表示工作目录选择。正式注册、上课时间和地点以当前 eStudent 为准。\n\n";
+    my $nav="# 课程导航 · 2026/27\n\n[课程聊天标题](CHAT_TITLES.md) · [一键复制](CHAT_TITLES.html)\n\n只表示工作目录选择。正式注册、上课时间和地点以当前 eStudent 为准。\n\n";
     for my $code (@selected) {
         my (undef,$p,$s,$title,$focus)=@{$rows{$code}};
         $nav.="- [$code · $title](../$p/COURSE_CONTEXT.md) · [任务](../$p/ASSIGNMENT_TRACKER.md) · [依据](../$p/SOURCE_INDEX.md) · [专项](../$p/$s/README.md)\n";
@@ -192,7 +223,7 @@ if ($isd) {
     stage("$cross/MASTER_DEADLINES.md","# 已确认期限\n\n| Date | Course | Deliverable | Weight | Status | Source |\n| --- | --- | --- | --- | --- | --- |\n");
     stage("$cross/HANDOFF.md","# 学期交接\n\n[课程导航](KNOWLEDGE_INDEX.md) · [期限](MASTER_DEADLINES.md) · [日志](LOGBOOK/README.md)\n\n更新时只留已核版本、证据路径和未决问题。普通讨论留在日志。\n");
     stage("01_ADMIN/timetable/CURRENT_TIMETABLE.md","# 当前课表\n\n| 课号 | 注册状态 | 日期与周次 | 时间 | 地点 | 依据 |\n| --- | --- | --- | --- | --- | --- |\n");
-    stage('README.md',$header."在本机 Codex 打开本目录，说「选一门课，带我接上次的进度」。优先读[课程目录]($cross/KNOWLEDGE_INDEX.md)、[本地日志]($book/README.md)与[交接]($cross/HANDOFF.md)。\n\n仅作个人规划，未连接学校系统。保护个人与受限资料，避免分享工作目录。\n");
+    stage('README.md',$header."[课程聊天标题]($cross/CHAT_TITLES.md) · [复制标题或建聊指令]($cross/CHAT_TITLES.html)\n\n在本机 Codex 打开本目录，说「选一门课，带我接上次的进度」。优先读[课程目录]($cross/KNOWLEDGE_INDEX.md)、[本地日志]($book/README.md)与[交接]($cross/HANDOFF.md)。\n\n仅作个人规划，未连接学校系统。保护个人与受限资料，避免分享工作目录。\n");
     $ignore.="/01_ADMIN/\n/$cross/\n".join('',map {"/$rows{$_}[1]/\n"} @selected);
 } else {
     push @dirs,qw(01_SOURCES 02_NOTES 03_WORK 04_OUTPUTS 99_ARCHIVE);
@@ -219,7 +250,12 @@ sub assistant_result {
     chomp($mode);
     stop('unexpected log mode') unless $mode eq 'ACTIVE' || $mode eq 'PAUSED';
     my %result=(status=>$state, project=>$dest, profile=>$profile, mode=>$mode,
-                courses=>\@selected, open=>'NOT_REQUESTED', version=>'2.1.0');
+                courses=>\@selected, open=>'NOT_REQUESTED', version=>$version);
+    if ($isd && $mode eq 'ACTIVE') {
+        $result{chat_titles}=[map {$title_by_code{$_}} @selected];
+        # A previous install can be compatible but lack the optional pages.
+        $result{chat_files}=[map {"$cross/CHAT_TITLES.$_"} qw(md html)] if $state eq 'INSTALLED';
+    }
     if ($mode eq 'ACTIVE' && $state eq 'INSTALLED') {
         my $health=local_check('doctor');
         stop('new project health check failed') unless $health =~ /^PROFILE \Q$profile\E · ENTRIES 0 · UNRESOLVED_REFS 0 · DUE 0$/m;
@@ -321,7 +357,8 @@ save('.gitignore');
 for my $p (sort keys %output) {save($p) unless $p eq 'AGENTS.md' || $p eq '.gitignore'}
 save('AGENTS.md');
 if ($assistant) {assistant_result('INSTALLED'); exit}
-print "\nINSTALLED $label 2.1.0\n$dest\n";
+print "\nINSTALLED $label $version\n$dest\n";
 print "课程选择 / Planning only · @selected\n" if $isd;
+print join("\n",map {$title_by_code{$_}} @selected),"\n" if $isd;
 print "在 Codex 中打开此目录，开启本地新聊天。Open this folder in Codex and start a local chat.\n";
 print "试试 / Try   \$$name  帮我熟悉这里，以后从哪儿接着做？\n";

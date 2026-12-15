@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ISD Logbook · 课程聊天标题</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fb;color:#191d36;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+main{width:min(828px,92%);margin:auto;padding:32px 0 64px}
+nav,header,.actions,.heading,.course{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{padding-bottom:18px;border-bottom:1px solid #dee2ee}
+strong{display:flex;align-items:center;font-size:18px;letter-spacing:-.6px}
+strong::before{content:"";width:19px;height:22px;border-radius:4px;background:linear-gradient(90deg,#4949e6 24%,#fff 24% 30%,#4949e6 30%);margin-right:9px}
+button,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:1px solid #dce0ef;background:#fff;color:#4043aa;padding:10px 15px;font-size:14px;font-weight:600;border-radius:10px}
+button:hover,summary:hover{background:#eff0ff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #8184fa;outline-offset:3px}
+#lang{border-radius:20px;padding:5px 13px;font-size:13px}
+header{margin:30px 0 26px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.24;letter-spacing:-1px}
+p,small{color:#616580;font-size:14px}
+header p{margin-top:7px}
+#prompt{background:#4647ea;color:#fff;border-color:transparent}
+#prompt:hover{background:#3133ce}
+.heading{margin-bottom:8px}
+h2,summary{font-size:15px;font-weight:600}
+#copy{padding:8px;border:0;background:none}
+#copy:hover{text-decoration:underline}
+.list,details{border:1px solid #dee2ee;border-radius:14px;background:#fff}
+.course{width:100%;border:0;border-radius:0;text-align:left;padding:14px 20px;color:inherit}
+.course:first-child{border-radius:13px 13px 0 0}
+.course:last-child{border-radius:0 0 13px 13px}
+.course:only-child{border-radius:13px}
+.course+.course,details[open] summary{border-color:#e6e8f1;border-style:solid;border-width:1px 0 0}
+.course span{overflow-wrap:anywhere;font-size:17px;line-height:1.4;letter-spacing:-.3px}
+.course small{display:block;font-size:13px;font-weight:400;margin-top:3px;letter-spacing:0}
+.course::after{content:"";box-sizing:border-box;flex:none;width:13px;height:15px;border:1.6px solid #585ec2;border-radius:3px;box-shadow:3px -3px 0 -1px #fff,4px -4px 0 0 #585ec2;margin:4px 5px 0 0}
+.course.done::after{content:"✓";border:0;box-shadow:none;font-size:19px;color:#4043aa;line-height:14px}
+details{margin-top:16px}
+summary{padding:15px 20px;border-radius:13px;color:#535975}
+details[open] summary{border-width:0 0 1px;border-radius:13px 13px 0 0}
+#others .course:first-child{border-top-left-radius:0;border-top-right-radius:0}
+#feedback:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#242842;color:white;padding:11px 18px;border-radius:12px;pointer-events:none}
+dialog{width:min(480px,92%);border:1px solid #dee2ee;border-radius:16px;color:inherit;padding:20px}
+dialog::backdrop{background:#191d3650}
+textarea{display:block;resize:vertical;margin:14px 0;width:100%;padding:12px;border-radius:10px;border:1px solid #dce0ef;background:#f6f7fb}
+@media(max-width:580px){
+ main{padding-top:18px}header{margin:22px 0 12px}#prompt{width:100%}
+ .course,summary{padding:14px}.course span{font-size:16px}.heading{gap:5px}
+ #copy{font-size:13px;padding:8px 0}
+}
+</style>
+<main>
+  <nav><strong>ISD Logbook</strong><button id="lang">English</button></nav>
+  <header>
+    <div>
+      <h1 data-text="课程聊天标题|Course chat titles"></h1>
+      <p data-text="点一门课复制标题，或把建聊指令粘贴到本项目的 Codex。|Click a course to copy its title, or paste the prompt into Codex in this project."></p>
+    </div>
+    <button id="prompt" data-text="复制建聊指令|Copy setup prompt"></button>
+  </header>
+  <section>
+    <div class="heading"><h2 id="count"></h2><button id="copy" data-text="复制已选标题|Copy selected titles"></button></div>
+    <div id="selected" class="list"></div>
+  </section>
+  <details id="more"><summary></summary><div id="others"></div></details>
+  <p id="feedback" role="status"></p>
+  <dialog aria-labelledby="hint">
+    <label id="hint" for="manual" data-text="请手动复制选中的文字|Copy the selected text manually"></label>
+    <textarea id="manual" readonly rows="7"></textarea>
+    <button id="close" data-text="关闭|Close"></button>
+  </dialog>
+</main>
+<script>
+const courses = /* CHAT_CATALOG */[];
+const $ = id => document.getElementById(id);
+const selected = courses.filter(course => course.selected);
+const others = courses.filter(course => !course.selected);
+const titles = selected.map(course => course.title).join('\n');
+let en = false, timer;
+const tr = (zh, english) => en ? english : zh;
+
+async function copy(text, button, message) {
+  const dialog = document.querySelector('dialog');
+  clearTimeout(timer);
+  $('feedback').textContent = '';
+  document.querySelector('.done')?.classList.remove('done');
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    $('manual').value = text;
+    dialog.showModal();
+    $('manual').focus();
+    $('manual').select();
+    return;
+  }
+  button.classList.add('done');
+  $('feedback').textContent = message;
+  timer = setTimeout(() => {
+    button.classList.remove('done');
+    $('feedback').textContent = '';
+  }, 2400);
+}
+
+function renderList(id, rows) {
+  $(id).replaceChildren(...rows.map(({code, title, name}) => {
+    const button = document.createElement('button');
+    button.className = 'course';
+    button.dataset.code = code;
+    button.setAttribute('aria-label', tr('复制标题 ', 'Copy title ') + title);
+    const label = document.createElement('span');
+    label.textContent = title;
+    const detail = document.createElement('small');
+    detail.textContent = name;
+    label.append(detail);
+    button.append(label);
+    button.onclick = () => copy(title, button, tr('已复制 ', 'Copied ') + title);
+    return button;
+  }));
+}
+
+function render() {
+  document.documentElement.lang = tr('zh-Hans','en');
+  document.querySelectorAll('[data-text]').forEach(el => el.textContent = tr(...el.dataset.text.split('|')));
+  document.title = 'ISD Logbook · ' + document.querySelector('h1').textContent;
+  $('lang').textContent = tr('English', '中文');
+  $('count').textContent = tr('已选课程', 'Selected courses') + ' · ' + selected.length;
+  document.querySelector('summary').textContent = tr('第二学期其他课程', 'Other Semester 2 courses') + ' · ' + others.length;
+  $('more').hidden = !others.length;
+  $('copy').disabled = $('prompt').disabled = !selected.length;
+  renderList('selected', selected);
+  renderList('others', others);
+}
+
+$('lang').onclick = () => { en = !en; render(); };
+$('close').onclick = () => document.querySelector('dialog').close();
+$('copy').onclick = () => copy(titles, $('copy'), tr('已复制所选标题', 'Selected titles copied'));
+$('prompt').onclick = () => {
+  const request = tr(
+    '请仅在当前本地 ISD 学期项目中，为下面列出的已选课程各建一个聊天，标题逐字保留图标、课号和英文名。先核对项目及现有聊天，同课号已有聊天就跳过，不改名、不新增其他聊天。新聊天只需只读确认课号，不写文件。无法核实或缺少工具时停止并列出待手动创建的标题。完成后核对并报告结果。',
+    'Create one chat per selected course listed below in this local ISD semester project only. Keep each title exactly as written, including the emoji. Check the project and existing chats first. Skip existing course codes, never rename, and create no other chats. Start each new chat with a read-only course code check and no file edits. If verification or tools are unavailable, stop and list the titles for manual setup. Verify and report results.'
+  );
+  copy(request + '\n\n' + titles, $('prompt'), tr('指令已复制，粘贴到本项目的 Codex', 'Prompt copied. Paste into Codex in this project.'));
+};
+render();
+</script>
+</html>

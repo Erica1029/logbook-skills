@@ -138,6 +138,62 @@ BEGIN {
             self.assertEqual(self.assistant(kit, home)["status"], "UNCHANGED")
             self.assertEqual(tree(home), before)
 
+    def test_titles_selected_order_copy_page_and_general_isolation(self):
+        general = self.assistant(GEN, self.temp)
+        self.assertNotIn("chat_titles", general)
+        self.assertNotIn("chat_files", general)
+        self.assertFalse(list(Path(general["project"]).rglob("CHAT_TITLES.*")))
+        result = self.assistant(ISD, self.temp)
+        expected = ["🛠 SD5512 Prototyping", "📊 SD5514 Visualisation", "🔬 SD5532 Systems", "🎨 SD5538 Studio"]
+        self.assertEqual(result["chat_titles"], expected)
+        md, page = [Path(result["project"]) / p for p in result["chat_files"]]
+        text = md.read_text()
+        self.assertEqual([line.split(" | ")[0][2:] for line in text.splitlines() if line.startswith("| ") and "SD" in line], expected)
+        self.assertNotIn("SD5413", text)
+        self.assertEqual(result["open"], "NOT_REQUESTED")
+        source = page.read_text()
+        data, _ = json.JSONDecoder().raw_decode(source.split("const courses = ", 1)[1])
+        self.assertEqual([r["title"] for r in data if r["selected"]], expected)
+        self.assertEqual(len(set(r["title"] for r in data)), 12)
+        self.assertFalse((self.temp/"calls").exists())
+
+    def test_title_catalog_matches_all_spring_courses_and_guide(self):
+        rows = [line.split("\t") for line in (self.temp/ISD/"subjects.tsv").read_text().splitlines()]
+        spring = [row for row in rows if row[0] == '2']
+        self.assertEqual(len(spring), 12)
+        result = self.assistant(ISD, self.temp, "--courses", ",".join(r[1] for r in spring))
+        self.assertEqual(len(result["chat_titles"]), 12)
+        doc = (ROOT/"docs/isd.md").read_text()
+        for row, title in zip(spring, result["chat_titles"]):
+            self.assertEqual(title.split()[1], row[1])
+            self.assertTrue(any(title in line and row[4] in line for line in doc.splitlines()), title)
+
+    def test_mixed_and_repeat_titles_no_unselected_chats(self):
+        args = ("--courses", "SD5413 sd5512 SD5413 SD5008 SD5539")
+        result = self.assistant(ISD, self.temp, *args)
+        self.assertEqual(result["chat_titles"][:2], ["🌐 SD5413 Service Ecosystem","🛠 SD5512 Prototyping"])
+        self.assertEqual([t.split()[1] for t in result["chat_titles"]],["SD5413","SD5512","SD5008","SD5539"])
+        root = Path(result["project"])
+        md, page = [root / p for p in result["chat_files"]]
+        self.assertNotIn("SD5514", md.read_text())
+        data, _ = json.JSONDecoder().raw_decode(page.read_text().split("const courses = ",1)[1])
+        self.assertEqual([r["title"] for r in data if r["selected"]], result["chat_titles"])
+        self.assertEqual(len(data), 14)
+        # Mimic an older compatible project missing the optional files.
+        for p in (md, page):
+            p.rename(self.temp / p.name)
+        before = tree(root)
+        again = self.assistant(ISD, self.temp, *args)
+        self.assertEqual(again["status"], "UNCHANGED")
+        self.assertNotIn("chat_files", again)
+        self.assertEqual(again["chat_titles"],result["chat_titles"])
+        self.assertEqual(tree(root), before)
+
+    def test_tampered_title_catalog_fails_before_creation(self):
+        (self.temp/ISD/"chat-titles.tsv").write_text("SD5538\t🎨\tOther\n")
+        self.assistant(ISD, self.temp, expect=False)
+        self.assertFalse((self.temp/"ISD_2027_Spring").exists())
+
     def test_selected_finder_folder_and_paused_retry(self):
         dest=self.temp / "Cafe\u0301 设计 27"
         dest.mkdir()
@@ -153,6 +209,8 @@ BEGIN {
         previous=tree(dest)
         result=self.assistant(ISD,self.temp,*args,'--open-codex',fake=0)
         self.assertEqual((result["status"],result["mode"],result["open"]),("UNCHANGED","PAUSED","SKIPPED"))
+        self.assertNotIn("chat_titles", result)
+        self.assertNotIn("chat_files", result)
         self.assertEqual(tree(dest),previous)
         self.assertFalse((self.temp/'calls').exists())
 

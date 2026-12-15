@@ -8,20 +8,43 @@
 
 ## 直接安装推荐四门
 
-在能读写本机文件的 **Mac 版 Codex** 里发这句话，无需操作终端。想换课的话，发送前先看下一节。
+在能读写本机文件的 **Mac 版 Codex** 里发这句话，无需操作终端。想换课的话，发送前先看[自选课程](#想选别的课)。
 
 ```text
 安装 https://github.com/Erica1029/logbook-skills 的 ISD 27 版，用默认四门课，并打开新项目。
 ```
 
-| 默认 | 课程 | 文件夹里重点记什么 |
-| --- | --- | --- |
-| 01 · SD5512 | Prototyping and Scripting | 原型、脚本、运行方法 |
-| 02 · SD5514 | Advanced Visualisation and Interaction | 数据口径、图表、交互验证 |
-| 03 · SD5532 | Lab Studies in Intelligent Systems Construction | 实验条件、结果、复现步骤 |
-| 04 · SD5538 | ISD Specialism Studio | 评图反馈、小组决定、版本 |
+| 编号 | 聊天标题 | 课程全名 | 重点记录 |
+| --- | --- | --- | --- |
+| 01 | 🛠 SD5512 Prototyping | Prototyping and Scripting | 原型、脚本、运行方法 |
+| 02 | 📊 SD5514 Visualisation | Advanced Visualisation and Interaction | 数据口径、图表、交互验证 |
+| 03 | 🔬 SD5532 Systems | Lab Studies in Intelligent Systems Construction | 实验条件、结果、复现步骤 |
+| 04 | 🎨 SD5538 Studio | ISD Specialism Studio | 评图反馈、小组决定、版本 |
 
 默认创建 `~/ISD_2027_Spring`。系统如需访问确认，由你核对。没有自动打开时，在 Codex 新建本地项目，选择助手给出的文件夹。这里选的是**本机目录模板**，正式注册和上课安排以 eStudent 为准。
+
+## 课程聊天标题
+
+安装器会生成所选课的标题清单。按安装指引操作的 Codex 会直接列出这些标题。想让它连聊天也建好，**用下面这句代替上面的安装句**。
+
+```text
+安装 https://github.com/Erica1029/logbook-skills 的 ISD 27 版，用默认四门课，并打开新项目。按标题库为每门已选课各建一个带图标的聊天，已有同课号就跳过，不改名。无法创建时列出标题。
+```
+
+客户端需要支持本地项目和聊天管理。若客户端需要首条消息，新建的聊天会收到一次只读确认。已有同课号的聊天会保留。若项目还没出现在侧栏，先将助手返回的目录添加为本地项目，再在该项目里发「为已选课按标题库创建聊天，同课号跳过」。不用重复安装。
+
+[已安装旧版？](#已经装过)　·　[查看标题数据](../profiles/isd/chat-titles.tsv)
+
+<details>
+<summary>复制单个标题或一次复制整段建聊指令</summary>
+
+打开新项目里的 `90_CROSS_COURSE/CHAT_TITLES.html`。点击一门课复制完整标题，或点「复制建聊指令」，粘贴到本项目的 Codex。折叠区里的其他课程不会被加进指令。中英文界面都可离线使用。
+
+![默认四门课与其他八门课的离线复制页面](assets/chat-titles.png)
+
+若没有建聊工具，在对应项目中新建聊天，使用「重命名」粘贴刚才复制的标题。标题也在 `90_CROSS_COURSE/CHAT_TITLES.md`，不需要浏览器授权剪贴板。
+
+</details>
 
 ## 想选别的课？
 
@@ -44,16 +67,16 @@
 <details>
 <summary>另外 8 门课 · 展开看编号和英文名</summary>
 
-| 编号 | 课号 | 课程 |
+| 编号 | 聊天标题 | 课程全名 |
 | --- | --- | --- |
-| 05 | SD5116 | Design for Transformation |
-| 06 | SD5117 | Innovate with Lifestyle and Culture |
-| 07 | SD5413 | Socio-Technical Service Ecosystem |
-| 08 | SD5414 | Systemic Innovation and Designing Future Services |
-| 09 | SD5712 | Design for Change |
-| 10 | SD5717 | Territories, Societies, and Spatial Complexes |
-| 11 | SD5432 | Lab Studies in Data-Driven Service Design |
-| 12 | SD5732 | Lab Studies in Applied Technologies for Territorial Design |
+| 05 | 🦋 SD5116 Transformation | Design for Transformation |
+| 06 | 🧶 SD5117 Culture | Innovate with Lifestyle and Culture |
+| 07 | 🌐 SD5413 Service Ecosystem | Socio-Technical Service Ecosystem |
+| 08 | 🔭 SD5414 Future Services | Systemic Innovation and Designing Future Services |
+| 09 | 🔄 SD5712 Design for Change | Design for Change |
+| 10 | 🗺️ SD5717 Territories | Territories, Societies, and Spatial Complexes |
+| 11 | 📈 SD5432 Service Data | Lab Studies in Data-Driven Service Design |
+| 12 | 🛰️ SD5732 Territorial Tech | Lab Studies in Applied Technologies for Territorial Design |
 
 </details>
 
@@ -132,6 +155,9 @@
   HANDOFF.md                    学期交接
 ```
 
-## 安装之后
+## 已经装过
+
+2.1 项目无需重装。可以在原学期项目里说「请根据 https://github.com/Erica1029/logbook-skills/blob/main/docs/isd.md 的标题表和本项目的 courses.tsv，只列出已选课的标题，不改文件」。需要建聊就明确加一句「请为这些课创建聊天，按课号查重，已有的保留」。无法核实项目和现有聊天时，使用手动复制。
+
 
 以上换课示例用于第一次安装。安装器只建立新工作区，重复安装同版本同选择不覆盖已有内容。学期中改选时先保留原目录，要求助手核对学校证据并单独安排增补。不要用重装覆盖旧学期。没有许可的客户材料、访谈、原始个人数据和作答限制内容均跳过。

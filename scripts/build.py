@@ -49,6 +49,8 @@ def edition(name):
     if name == "isd-logbook":
         files["subjects.tsv"] = read("profiles/isd/subjects.tsv")
         files["Choose-Courses.html"] = chooser()
+        for item in ("chat-titles.tsv", "Chat-Titles.html"):
+            files[item] = read("profiles/isd/" + item)
     files["CHECKSUMS.txt"] = checksums(files)
     return files
 

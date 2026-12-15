@@ -13,6 +13,7 @@ PUBLIC = {
     ".gitattributes", ".gitignore", "README.md", "README.en.md", "INSTALL.md",
     "core/guide.md", "core/logbook.pl", "core/files.pl", "core/reviews.pl",
     "profiles/isd/Choose-Courses.html", "docs/usage.md", "docs/isd.md", "docs/verification.md",
+    "profiles/isd/chat-titles.tsv", "profiles/isd/Chat-Titles.html",
     "scripts/Start.command", "scripts/install.pl", "scripts/build.py", "scripts/verify.py",
     "profiles/isd/subjects.tsv", "tests/preview.cjs", "tests/test_logbook.py",
     "downloads/Logbook-Mac.zip", "downloads/ISD-Logbook-Mac.zip", "downloads/SHA256SUMS",
@@ -20,7 +21,7 @@ PUBLIC = {
 for edition in build.EDITION:
     for item in ("SKILL.md", "agents/openai.yaml", "references/guide.md", "log-guide.md", "project-rules.md", "quickstart.md"):
         PUBLIC.add(f"skills/{edition}/{item}")
-PUBLIC.update(f"docs/assets/{im}.png" for im in ("logbook", "logbook-en", "example", "example-en", "courses"))
+PUBLIC.update(f"docs/assets/{im}.png" for im in ("logbook", "logbook-en", "example", "example-en", "courses", "chat-titles"))
 
 DANGER = re.compile(
     r"(?i)(?:/Users/[\w.\-]+/|/home/[\w.\-]+/|/private/(?:tmp|var)/[a-z]|"
@@ -89,7 +90,8 @@ def verify():
     for edition in build.EDITION.values():
         name = f"{edition}.zip"
         archive = files["downloads/" + name]
-        check(build.digest(archive).encode() in files["INSTALL.md"], f"Stale install guide hash for {name}")
+        row = f"| `{name}` | `{build.digest(archive)}` |"
+        check(files["INSTALL.md"].count(row.encode()) == 1, f"Stale install guide hash for {name}")
         with ZipFile(io.BytesIO(archive)) as z:
             for info in z.infolist():
                 check(not info.filename.endswith(".command") and (info.external_attr >> 16) == 0o100644, "Unexpected launcher or file mode")

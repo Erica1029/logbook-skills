@@ -21,7 +21,7 @@ LOGBOOK_REPORT=1 python3 -B -m unittest discover -s tests -q
 python3 -B scripts/verify.py
 ```
 
-用 Python 3.9+ 在 Mac 上运行。改动内核后执行 `python3 -B scripts/build.py` 重建本项目的下载文件。`scripts/verify.py` 只核对列出的源文件、示例和空白安装包，检查 Markdown 本地链接、校验值、常见隐私标志和 PNG 元数据。发布前仍须人工检查图片和清单。该工具不连接 GitHub。
+用 Python 3.9+ 在 Mac 上运行。改动内核后执行 `python3 -B scripts/build.py` 重建本项目的下载文件，并将两份 ZIP 的 SHA-256 写回 INSTALL.md。`scripts/verify.py` 只核对列出的源文件、示例和空白安装包，检查 Markdown 本地链接、校验值、常见隐私标志和 PNG 元数据。发布前仍须人工检查图片和清单。该工具不连接 GitHub。
 
 测试用临时目录，覆盖安装、选课、第二次运行、路径保护、并发、跨日冲突、补录、周期边界、摘要引用、偏好确认与撤回、来源去重、部分旧版数据的兼容性和损坏保护。测试用虚构 HOME 覆盖中文与空格、组合字符、已有空目录、Finder 元数据、重复安装、暂停与权限不足。模拟系统打开请求，核对路径编码、打开失败与重试行为。未替用户创建真实聊天或测试所有 Mac 机型。两份 ZIP 均无双击启动文件。源码中的旧启动文件仅保留历史兼容用途。
 
@@ -36,3 +36,10 @@ node tests/preview.cjs /absolute/scratch/folder /absolute/unpacked/ISD-Logbook-M
 ```
 
 设置 `LOGBOOK_CHROME` 可指定 Chromium 路径。安装包中的 HTML 由 `profiles/isd/Choose-Courses.html` 和 `profiles/isd/subjects.tsv` 在构建时合成。独立的 HTML 文件只用于本地选课，仓库首页直接由 GitHub 展示 Markdown 和示例图片。
+
+
+## ISD 2.2 · 聊天标题
+
+第二学期的全名来自 `profiles/isd/subjects.tsv`，聊天短名来自 `profiles/isd/chat-titles.tsv`。首次安装从已验证的模板生成所选标题清单与离线复制页。助手按实际课号取交集，原生聊天操作只在有明确请求和可核实的本机项目时执行。安装器不接入聊天数据库。通用版沿用 2.1.0 的行为，两个包共享安装脚本，校验值都需要更新。
+
+对新装的默认四课测试项目，给上面的浏览器检查追加第三个路径参数 `项目根/90_CROSS_COURSE/CHAT_TITLES.html`。检查所选标题、逐门和整组复制、备选课、剪贴板受限、窗口尺寸和语言切换。安装测试覆盖跨学期选择、已有目录只读重跑、暂停、篡改与通用版隔离。浏览器检查使用模拟剪贴板，不会创建真实聊天。
