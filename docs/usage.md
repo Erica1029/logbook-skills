@@ -1,23 +1,31 @@
-# 在自己的 Mac 上使用
+# 从仓库链接安装
 
-[首页](../README.md)　·　[ISD 分类](isd.md)　·　[助手完整操作](../core/guide.md)
+[首页](../README.md)　·　[ISD 分类](isd.md)　·　[安装助手参考](../INSTALL.md)　·　[操作指南](../core/guide.md)
 
-## 安装前
+## 选入口
 
-- 选择可信来源的空白 ZIP。安装器使用系统 `/usr/bin/perl`、系统自带模块与 `/bin/zsh`。不调用在线服务，不安装第三方软件。使用技能需要本机上可访问该目录、支持项目指令的 Codex。
-- 可在下载目录用 `/usr/bin/shasum -a 256 Logbook-Mac.zip` 或 `/usr/bin/shasum -a 256 ISD-Logbook-Mac.zip` 对照[校验清单](../downloads/SHA256SUMS)。清单能检查文件完整性，不能代替对发布者的信任。
-- 安装包没有 Apple 签名。若 macOS 阻止打开，先检查下载来源与代码。可请可信的本机助手只读检查解压目录及 `CHECKSUMS.txt`。确认可信后，在解压目录执行 `/usr/bin/perl ./install.pl --verify`，然后运行 `/usr/bin/perl ./install.pl --interactive`。不要关闭系统安全设置，不需要管理员权限。
-- 安装器询问的是个人主目录下的**新文件夹名**。确认启用前输入 `:q` 取消。安装完成后打开终端打印的目标目录。打开压缩包源码目录不能代替这一步。
+在 **Mac 上能操作本机文件的 Codex** 发一句「安装 https://github.com/Erica1029/logbook-skills 的 ISD 27 版，并打开新项目」。同学无需开终端，安装器不改系统安全设置。只有网页问答权限的 AI 可以解释步骤，无法直接安装到你的 Mac。
 
-## 让已有项目启用通用版
+- **还没建项目**　助手在个人主目录建 `ISD_2027_Spring` 或 `My_Logbook`。自动打开需要当前用户已登录桌面，并有支持 [Codex 本地深链接](https://learn.chatgpt.com/docs/app/commands) 的桌面客户端。
+- **已选好空文件夹**　告诉助手「装到当前空项目」。Finder 的普通 `.DS_Store` 会原样保留。含现有材料、其他隐藏文件或冲突规则的目录会停止。避免嵌套，也不要选整个个人主目录。
+- **已装过**　相同安装会返回已有路径。用「打开上次的学期目录」接续，不要覆盖旧目录或为了重开聊天反复安装。课程变动、升级或合并旧版应单独核对。
+- **需要固定在项目栏**　[新建本地项目](https://learn.chatgpt.com/docs/projects)，在源文件夹中选择助手给出的项目根目录。Mac 选择窗口中可以按 ⇧⌘G 粘贴绝对路径。目录里应能看见 `AGENTS.md` 和 `README.md`。安装包所在文件夹不属于课程项目。
 
-默认使用全新目录。想接入个人旧项目，先核对项目的现有规则和保密范围，备份规则文件，再看安装包里的 `project-rules.md`。共享仓库须先得到授权。下列命令是可选的显式接入操作，只适用于通用版。
+## 兼容性和权限
 
-```sh
-/usr/bin/perl ./install.pl --dest "/absolute/path/to/existing-project" --attach
-```
+桌面端以 [OpenAI 最新系统要求](https://help.openai.com/en/articles/9275200-downloading-the-chatgpt-macos-app) 为准。安装逻辑使用系统 Perl 与核心模块，不依赖芯片专用二进制、Python、Homebrew、Git 或管理员权限。支持本地文件操作的其他 AI 也可以按[指南](../INSTALL.md)初始化目录，后续记录需能遵循项目规则并调用 Skill。仅使用网页版不能自动管理本机文件。
 
-它会在此项目增加本地技能、日志和工作子目录，向已有的 `AGENTS.md` 和 `.gitignore` 末尾追加本项目规则。已有的 `README.md` 和 `HANDOFF.md` 保留。通用版需要空闲的 `LOGBOOK/`、`00_INBOX/`、`01_SOURCES/`、`02_NOTES/`、`03_WORK/`、`04_OUTPUTS/`、`99_ARCHIVE/` 和 `SOURCE_INDEX.md`。有冲突就停止。不要对旧版日志或已启用另一版本的工作区强制安装。
+| 遇到的情况 | 下一步 |
+| --- | --- |
+| GitHub 无法读取 | 把同版的原始 ZIP 和已核实的校验值交给本机助手。来源不明则停止。 |
+| 文件夹无法写入 | 在 Codex 选择有权限的新空目录。只确认本次需要的目标和工具权限。 |
+| 找不到系统 Perl 或受到设备管理限制 | 请助手说明受阻位置，保留原件。无需关闭 Gatekeeper 或授予完全磁盘访问权限。 |
+| 文件已生成，Codex 没自动打开 | 选择助手返回的已建文件夹。无需再次安装。 |
+| 下载的是带 Start.command 的旧版 | 不用双击旧脚本。已有工作目录保留，在本机聊天里说明当前版本，先核对再安排迁移。 |
+
+## 已有通用项目
+
+如果确实希望把通用版接入已有材料的仓库，另行明确说明，请助手先检查目录冲突、保密要求和授权，展示将新增和追加的文件，得到同意后再操作。普通安装不自动合并已有项目，ISD 版不提供就地附加。
 
 ## 日常使用
 

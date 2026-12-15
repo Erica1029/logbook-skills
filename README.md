@@ -1,23 +1,30 @@
 ![Logbook · 保存在项目里的 Markdown 日志，适用于 macOS 上的 Codex](docs/assets/logbook.png)
 
-[English](README.en.md)　·　[安装与隐私](docs/usage.md)　·　[ISD 课程目录](docs/isd.md)　·　[文件校验值](downloads/SHA256SUMS)
+[English](README.en.md)　·　[给安装助手的指引](INSTALL.md)　·　[课程清单](docs/isd.md)　·　[隐私与使用](docs/usage.md)
 
-**上周说要删的那页，最后留了吗？** 在同一个项目里新开聊天，Codex 可以先查当天的简短记录，再打开那一版文件核对。你也可以直接在 Finder 里读这些 Markdown。
+**把这句话发给 Mac 上的 Codex。** 它会核对安装包，创建学期文件夹，按课号整理目录，并尝试在新聊天里打开这个项目。全程不用操作终端。
 
-| 下载到 Mac | 适合的工作 |
-| --- | --- |
-| **[下载通用版 ↓](https://github.com/Erica1029/logbook-skills/raw/refs/heads/main/downloads/Logbook-Mac.zip)** | 作品集、研究、产品开发。按主题找回讨论、版本和下一步。 |
-| **[下载 ISD 学期版 ↓](https://github.com/Erica1029/logbook-skills/raw/refs/heads/main/downloads/ISD-Logbook-Mac.zip)** | PolyU ISD 2026/27。按课号整理讲义、作业、小组汇报和实验。 |
+```text
+安装 https://github.com/Erica1029/logbook-skills 的 ISD 27 版，并打开新项目。
+```
 
-每个项目选一版。两个 ZIP 都是空白模板，内含完整 Skill 和本地安装程序。
+默认在 `~/ISD_2027_Spring` 建立 SD5512、SD5514、SD5532、SD5538 四门示例课。想换课，直接在上面那句后面加「只选 SD5512、SD5532」。已在 Codex 新建了空项目，可以说「装到当前空文件夹」。
 
-## 第一次用
+做作品集、写作或产品开发，使用通用版。
 
-1. 解压后双击 `Start.command`，按提示新建一个文件夹。ISD 版可以先打开 `Choose-Courses.html`，选课后把课号粘贴给安装程序。
-2. 在本机 Codex 打开安装程序显示的**新文件夹**。试着说「这次汇报先保留开场页，时长等彩排后再定。记下来，告诉我存在哪。」
-3. 在同一项目新开聊天，问「只读查一下，上次定了什么？还有什么没定？」对照当天的 `YYYY-MM-DD.md`，确认能接上。
+```text
+安装 https://github.com/Erica1029/logbook-skills 的通用版，并打开新项目。
+```
 
-需要支持[本地 Skills](https://learn.chatgpt.com/docs/build-skills) 的 Codex。安装程序未签名。若 macOS 提示拦截，先查[校验与安装说明](docs/usage.md)，无需关闭系统保护。
+只发「安装」和仓库链接也可以。助手会先确认版本。请使用能在本机读写文件、运行工具的 AI。安装助手请先读 [INSTALL.md](INSTALL.md)，按用户选择操作，不需要学生运行命令。
+
+## 第一次打开
+
+1. 检查助手返回的项目路径。遇到系统访问或信任提示，由你确认。若未自动打开，在 Codex「新建本地项目」中把这个文件夹选为源文件夹。打开聊天与长期固定在侧边栏分别操作。
+2. 试着说「这次汇报先保留开场页，时长等彩排后再定。记下来，告诉我存在哪。」
+3. 在同一项目新开聊天，问「只读查一下，上次定了什么？还有什么没定？」对照当天的 `YYYY-MM-DD.md`。
+
+每轮允许记录的对话只留一两句摘要。私密、只读和要求跳过的轮次不记。无后台监听。需要兼容[本地 Skills](https://learn.chatgpt.com/docs/build-skills) 的客户端。[Mac 兼容性和打不开时的处理](docs/usage.md)
 
 ## 一份汇报，三次记录
 
@@ -55,3 +62,10 @@ Logbook 独立于上述功能。上下文压缩不会触发日志写入。你可
 **分享时只发仓库链接或原始 ZIP。** 日志由可读写本项目的助手主动保存，私密、受限、只读和要求跳过的轮次不记。它不会监听其他聊天或自动上传。中断、无权限或未调用时可能漏记，云盘也可能同步你的工作目录。
 
 [常用说法与已有项目接入](docs/usage.md)　·　[命令参考](core/guide.md)　·　[构建与测试](docs/verification.md)
+
+<details>
+<summary>离线备用包 · 交给本机 AI 核验与安装</summary>
+
+[下载通用版 ↓](https://github.com/Erica1029/logbook-skills/raw/refs/heads/main/downloads/Logbook-Mac.zip) · [下载 ISD 学期版 ↓](https://github.com/Erica1029/logbook-skills/raw/refs/heads/main/downloads/ISD-Logbook-Mac.zip) · [SHA-256](downloads/SHA256SUMS)
+
+</details>

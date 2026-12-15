@@ -10,7 +10,7 @@ import build
 
 ROOT = build.ROOT
 PUBLIC = {
-    ".gitattributes", ".gitignore", "README.md", "README.en.md",
+    ".gitattributes", ".gitignore", "README.md", "README.en.md", "INSTALL.md",
     "core/guide.md", "core/logbook.pl", "core/files.pl", "core/reviews.pl",
     "profiles/isd/Choose-Courses.html", "docs/usage.md", "docs/isd.md", "docs/verification.md",
     "scripts/Start.command", "scripts/install.pl", "scripts/build.py", "scripts/verify.py",
@@ -86,6 +86,13 @@ def verify():
         check(files["downloads/"+name] == data, f"Rebuild {name}")
     for name, payload in files.items():
         scan(name, payload)
+    for edition in build.EDITION.values():
+        name = f"{edition}.zip"
+        archive = files["downloads/" + name]
+        check(build.digest(archive).encode() in files["INSTALL.md"], f"Stale install guide hash for {name}")
+        with ZipFile(io.BytesIO(archive)) as z:
+            for info in z.infolist():
+                check(not info.filename.endswith(".command") and (info.external_attr >> 16) == 0o100644, "Unexpected launcher or file mode")
     verify_links(files)
     fingerprint = build.digest(build.checksums(files))
     print(f"PASS {len(files)} files, 2 reproducible installers, local links, metadata and text checks")

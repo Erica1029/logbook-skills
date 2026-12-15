@@ -12,7 +12,7 @@ use Digest::SHA qw(sha256_hex);
 use Unicode::Normalize qw(NFC);
 use Getopt::Long qw(GetOptions);
 use Time::Piece ();
-use File::Temp ();
+use JSON::PP ();
 binmode STDOUT, ':encoding(UTF-8)';
 binmode STDERR, ':encoding(UTF-8)';
 umask 0077;
@@ -40,15 +40,18 @@ sub grouped {
     my $raw=shift;
     return split /[,\s，、]+/,uc $raw;
 }
-my ($dest,$codes,$interactive,$list,$attach,$help,$verify);
+my ($dest,$codes,$interactive,$list,$attach,$help,$verify,$assistant,$open_codex);
 Getopt::Long::Configure(qw(no_auto_abbrev no_ignore_case));
 GetOptions('dest=s'=>\$dest,'courses=s'=>\$codes,'interactive'=>\$interactive,'list'=>\$list,
+           'assistant'=>\$assistant,'open-codex'=>\$open_codex,
            'attach'=>\$attach,'help'=>\$help,'verify'=>\$verify) or stop('invalid flags');
 stop('unexpected arguments') if @ARGV;
 if ($help) {
-    print "Start.command · double click, or run /usr/bin/perl install.pl --dest /absolute/new/folder [--courses SD5512,SD5532]\n";
+    print "Assistant setup: install.pl --assistant [--dest /absolute/new/folder] [--courses SD5512,SD5532] [--open-codex]\n";
     print "--list for the ISD catalog. --verify to inspect contents. --attach for an existing general project only.\n"; exit;
 }
+stop('use --open-codex only with --assistant') if $open_codex && !$assistant;
+stop('assistant setup requires a new or empty project') if $assistant && ($interactive || $list || $attach || $verify);
 chdir($RealBin) or stop('missing installer');
 my $isd= -d 'isd-logbook' ? 1 : 0;
 my $name=$isd ? 'isd-logbook' : 'logbook';
@@ -57,7 +60,7 @@ my $cross='90_CROSS_COURSE';
 my $book=$isd ? "$cross/LOGBOOK" : 'LOGBOOK';
 my $kit=".agents/skills/$name";
 my @skill=qw(SKILL.md agents/openai.yaml references/guide.md scripts/logbook.pl scripts/reviews.pl scripts/files.pl);
-my @bundle=('install.pl','Start.command','README.md','project-rules.md','log-guide.md',map {"$name/$_"} @skill);
+my @bundle=('install.pl','README.md','project-rules.md','log-guide.md',map {"$name/$_"} @skill);
 push @bundle, 'subjects.tsv', 'Choose-Courses.html' if $isd;
 stop('invalid package') if -d 'logbook' && $isd;
 my %files;
@@ -74,7 +77,7 @@ for my $p (@bundle) {
     stop("package verification failed · $p") unless ($pins{$p}//'') eq sha256_hex(b($files{$p}));
 }
 stop('unexpected manifest') if scalar keys(%pins) != @bundle;
-if ($verify) {print "VERIFIED $label 2.0.1\n";exit}
+if ($verify) {print "VERIFIED $label 2.1.0\n";exit}
 stop('incompatible options') if (!$isd && ($list || defined $codes)) || ($attach && $isd) ||
     ($interactive && (defined($dest) || defined($codes) || $attach)) || ($list && (defined($dest) || $interactive));
 my (%rows,@all,@selected,%term);
@@ -97,14 +100,22 @@ sub catalog {
     }
 }
 if ($list) {catalog();exit}
+my $default_folder=$isd ? 'ISD_2027_Spring' : 'My_Logbook';
+if ($assistant && !defined($dest)) {
+    my $home=$ENV{HOME};
+    stop('no local home, choose a specific folder') unless defined($home) && $home =~ m{^/} && -d $home;
+    my $real=abs_path($home);
+    stop('invalid home, choose a specific folder') unless $real && $real ne '/';
+    $dest="$real/$default_folder";
+}
 if ($interactive) {
-    print "\n$label  2.0.1  /  Mac\n\n只在新文件夹开启。允许的本机 Codex 对话每轮留一两句，私密和只读跳过。\n";
+    print "\n$label  2.1.0  /  Mac\n\n只在新文件夹开启。允许的本机 Codex 对话每轮留一两句，私密和只读跳过。\n";
     print "New folder only. Short local summaries in participating Codex chats. No uploads. Type :q to cancel.\n";
     if ($isd) {
         catalog();
         $codes=b(prompt("\n选择序号或课号，用空格分隔。回车使用示例 / Choose codes or numbers. Default [@default]"));
     }
-    my $folder=$isd ? 'ISD_2027_Spring' : 'My_Logbook';
+    my $folder=$default_folder;
     my $input=prompt("\n新文件夹名 / New folder inside Home [$folder]");
     $folder=$input if length($input);
     stop('use a simple folder name') if $folder =~ m{/};
@@ -115,7 +126,8 @@ if ($interactive) {
 }
 if ($isd) {
     my %seen;
-    my @req=defined($codes) && length($codes) ? grouped(u($codes)) : @default;
+    stop('empty selection') if defined($codes) && !length($codes);
+    my @req=defined($codes) ? grouped(u($codes)) : @default;
     for my $c (@req) {
         $c=$all[$c-1] if $c =~ /^\d{1,2}$/ && $c>=1 && $c<=@all;
         stop('unknown code · see --list') unless exists $rows{$c};
@@ -123,17 +135,29 @@ if ($isd) {
     }
     stop('empty selection') unless @selected;
 }
-stop('use --dest /absolute/new/folder or double-click Start.command') unless defined $dest;
+stop('select a project with --dest or use --assistant') unless defined $dest;
 $dest=u($dest);
 $dest =~ s{/$}{};
-my $leaf=NFC(basename($dest));
+my $raw_leaf=basename($dest);
+my $leaf=NFC($raw_leaf);
 stop('unsafe root name') unless $dest =~ m{^/} && $dest !~ m{[\p{C}]|//|/\.\.?/} &&
     $leaf =~ /\A[\p{L}\p{N}][\p{L}\p{M}\p{N} ._()-]{0,89}\z/ && $leaf !~ /--|[. ]$/;
 my $parent=abs_path(b(dirname($dest)));
 stop('parent must be an existing folder') unless $parent && -d $parent && $parent ne '/';
-$dest=u($parent).'/'.$leaf;
-stop('unsupported destination') if -l b($dest) || index($dest.'/',u($RealBin).'/')==0 ||
-    (defined($ENV{HOME}) && $dest eq u($ENV{HOME}));
+$dest=u($parent).'/'.$raw_leaf;
+stop('unsupported destination') if -l b($dest) || $dest =~ /\p{C}/;
+if (-e b($dest)) {
+    my $actual=abs_path(b($dest));
+    stop('unavailable destination') unless defined($actual);
+    $dest=u($actual);
+    $leaf=NFC(basename($dest));
+    if (defined($ENV{HOME}) && -d $ENV{HOME}) {
+        my @h=stat($ENV{HOME});
+        my @d=stat($actual);
+        stop('cannot install into the home directory') if @h && @d && $h[0]==$d[0] && $h[1]==$d[1];
+    }
+}
+stop('choose a project separate from the installer') if index($dest.'/',u($RealBin).'/')==0;
 my $marker="<!-- $name-v2 root=$leaf -->";
 my $active="<!-- $name-v2 enabled -->";
 my $header="# $label\n\n";
@@ -177,6 +201,42 @@ if ($isd) {
     stage('README.md',$header."在本机 Codex 打开这个目录。说「接上次的项目，先核一下来源」。\n\n[使用方式](LOGBOOK/README.md) · [交接](HANDOFF.md) · [资料](SOURCE_INDEX.md)\n\n这是个人工作目录。不要将整份目录上传或分享。\n") unless $attach;
     $ignore.="/01_SOURCES/\n/02_NOTES/\n/03_WORK/\n/04_OUTPUTS/\n/99_ARCHIVE/\n/SOURCE_INDEX.md\n/HANDOFF.md\n";
 }
+# Only open the verified root, never a download folder, an arbitrary URI or a prompt.
+# The assistant checks the resulting local chat separately. A successful open request
+# is not proof of a pinned project or a successfully loaded skill.
+sub local_check {
+    my @args=@_;
+    open(my $pipe,'-|',$^X,"$kit/scripts/logbook.pl",@args) or stop('cannot check installed skill');
+    local $/;
+    my $out=<$pipe>;
+    close($pipe) or stop("project check failed · $dest");
+    return u($out // '');
+}
+sub assistant_result {
+    my ($state)=@_;
+    my $profile=$isd ? 'ISD' : 'GENERAL';
+    my $mode=local_check('mode','show');
+    chomp($mode);
+    stop('unexpected log mode') unless $mode eq 'ACTIVE' || $mode eq 'PAUSED';
+    my %result=(status=>$state, project=>$dest, profile=>$profile, mode=>$mode,
+                courses=>\@selected, open=>'NOT_REQUESTED', version=>'2.1.0');
+    if ($mode eq 'ACTIVE' && $state eq 'INSTALLED') {
+        my $health=local_check('doctor');
+        stop('new project health check failed') unless $health =~ /^PROFILE \Q$profile\E · ENTRIES 0 · UNRESOLVED_REFS 0 · DUE 0$/m;
+        $result{verified}='EMPTY_PROJECT';
+        if ($open_codex) {
+            my $encoded=b($dest);
+            $encoded =~ s/([^A-Za-z0-9._~-])/sprintf("%%%02X",ord($1))/ge;
+            my $link="codex://threads/new?path=$encoded";
+            $result{open}=($^O eq 'darwin' && -x '/usr/bin/open' &&
+                system('/usr/bin/open',$link)==0) ? 'REQUESTED' : 'SELECT_FOLDER';
+        }
+    } else {
+        $result{verified}='EXISTING_RULES';
+        $result{open}='SKIPPED' if $open_codex;
+    }
+    print JSON::PP->new->canonical->encode(\%result),"\n";
+}
 my (%append,%before);
 my $existing=-e b($dest);
 stop('target must already exist for --attach') if $attach && !$existing;
@@ -196,11 +256,14 @@ if ($existing) {
         stop('existing project kept intact · check version and folder') unless NFC($guide) =~ /^\Q$marker\E$/m && index(read_text('AGENTS.md'),$active)>=0;
         for (@skill) {stop('local version differs · no changes') unless read_text("$kit/$_") eq $output{"$kit/$_"}}
         stop('different selection · use a new folder, no changes') if $isd && read_text("$book/courses.tsv") ne $output{"$book/courses.tsv"};
-        print "UNCHANGED $dest\n"; exit;
+        if ($assistant) {assistant_result('UNCHANGED')} else {print "UNCHANGED $dest\n"}
+        exit;
     }
     if (!$attach) {
         opendir(my $dh,'.') or stop('folder unavailable');
-        stop('destination is not empty · choose a new folder') if grep {$_ ne '.' && $_ ne '..'} readdir($dh);
+        my @other=grep {$_ ne '.' && $_ ne '..' &&
+            !($_ eq '.DS_Store' && !-l $_ && -f $_ && (stat $_)[3]==1)} readdir($dh);
+        stop('destination is not empty · choose a new folder') if @other;
         closedir($dh);
     } else {
         stop('another edition or local log folder already exists') if -e b($book) || -e b($kit) || -e "$cross/LOGBOOK" || -e '.agents/skills/isd-logbook';
@@ -213,7 +276,7 @@ if ($existing) {
         }
     }
 } else {
-    mkdir(b($dest),0700) or stop('new directory unavailable');
+    mkdir(b($dest),0700) or stop("new directory unavailable · $dest · $!");
     chdir(b($dest)) or stop('cannot enter folder');
 }
 for my $path ('AGENTS.md','.gitignore') {
@@ -233,10 +296,13 @@ sub ensure_dir {
         my $p=b($cur);
         stop('unexpected symlink') if -l $p;
         next if -d $p;
-        mkdir($p,0700) or stop("cannot create · $cur");
+        mkdir($p,0700) or stop("cannot create · $cur · $!");
     }
 }
 for my $p (keys %output) {stop("target occupied · $p") if -l b($p) || -e b($p)}
+# Detect protected skill paths before populating any course folders.
+ensure_dir($kit);
+stop("project skill folder is not writable · $kit") unless -w b($kit) && -w '.';
 for my $d (@dirs) {ensure_dir($d)}
 sub save {
     my $p=shift;
@@ -254,7 +320,8 @@ sub save {
 save('.gitignore');
 for my $p (sort keys %output) {save($p) unless $p eq 'AGENTS.md' || $p eq '.gitignore'}
 save('AGENTS.md');
-print "\nINSTALLED $label 2.0.1\n$dest\n";
+if ($assistant) {assistant_result('INSTALLED'); exit}
+print "\nINSTALLED $label 2.1.0\n$dest\n";
 print "课程选择 / Planning only · @selected\n" if $isd;
 print "在 Codex 中打开此目录，开启本地新聊天。Open this folder in Codex and start a local chat.\n";
 print "试试 / Try   \$$name  帮我熟悉这里，以后从哪儿接着做？\n";

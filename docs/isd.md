@@ -4,7 +4,7 @@
 
 ![离线课程选择界面。可跨学期挑选、复制课号和预览每门课的专项目录。](assets/courses.png)
 
-解压后打开 `Choose-Courses.html`，勾选课程，点「复制课号」。双击同一目录的 `Start.command`，粘贴课号并按回车。直接回车会沿用四门示例课。
+在 Mac 本地 Codex 里说「安装 https://github.com/Erica1029/logbook-skills 的 ISD 27 版，并打开新项目」。可以直接补充课号，或打开备用包的 `Choose-Courses.html` 勾选后把课号发给助手。默认四门为 SD5512、SD5514、SD5532、SD5538。
 
 ## 选课范围
 

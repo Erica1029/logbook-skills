@@ -2,6 +2,7 @@
 import concurrent.futures
 import datetime as dt
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -42,7 +43,7 @@ def unpack(zip_path, dest):
     with zipfile.ZipFile(zip_path) as z:
         for item in z.infolist():
             assert not item.filename.startswith("/") and ".." not in Path(item.filename).parts
-            assert item.external_attr >> 16 == (0o100755 if item.filename.endswith("/Start.command") else 0o100644)
+            assert item.external_attr >> 16 == 0o100644
     if Path("/usr/bin/ditto").is_file():
         command(["/usr/bin/ditto", "-x", "-k", str(zip_path), str(dest)], dest)
     else:
@@ -84,19 +85,124 @@ class Workspace(unittest.TestCase):
         self.assertIn("verification failed", self.install(ISD, ok=False))
         self.assertFalse(self.home.exists())
 
-    def test_mac_start_command_and_cancel(self):
-        if not Path("/usr/bin/ditto").exists():
-            self.skipTest("macOS launcher")
+    def test_mac_assistant_packages_and_cancel(self):
         env = dict(os.environ, HOME=str(self.temp))
         for name, line, leaf in [(ISD, "3, 1 3\n课程实验\n\n", "课程实验"), (GEN, "\n\n", "My_Logbook")]:
-            exe = self.temp / name / "Start.command"
-            self.assertTrue(os.access(exe, os.X_OK))
-            self.assertIn("INSTALLED", command([str(exe)], self.temp, line, env=env))
+            folder = self.temp / name
+            self.assertFalse((folder / "Start.command").exists())
+            self.assertFalse(any(x.is_file() and os.access(x, os.X_OK) for x in folder.rglob('*')))
+            self.assertIn("INSTALLED", command([PERL, folder/"install.pl","--interactive"], self.temp, line, env=env))
             self.assertTrue((self.temp / leaf / "AGENTS.md").is_file())
         courses = (self.temp / "课程实验/90_CROSS_COURSE/LOGBOOK/courses.tsv").read_text().splitlines()
         self.assertEqual([s.split("\t")[0] for s in courses], ["SD5532", "SD5512"])
-        self.assertNotIn("INSTALLED", command([str(self.temp / GEN / "Start.command")], self.temp, "Other\n:q\n", env=env))
+        self.assertNotIn("INSTALLED", command([PERL, self.temp/GEN/"install.pl", "--interactive"], self.temp, "Other\n:q\n", env=env))
         self.assertFalse((self.temp / "Other").exists())
+
+    def assistant(self, kit, home, *args, expect=True, fake=None):
+        env = dict(PATH="/usr/bin:/bin", LANG="C")
+        if home is not None:
+            env["HOME"] = str(home)
+        cmd = [PERL]
+        if fake is not None:
+            # Replace only the OS dispatch in a separate interpreter. Never open a real window.
+            (self.temp / 'MockLaunch.pm').write_text(r"""
+package MockLaunch;
+BEGIN {
+    *CORE::GLOBAL::system = sub {
+        die "unexpected invocation" unless @_==2 && $_[0] eq '/usr/bin/open';
+        open(my $file,'>>',$ENV{MOCK_CALLS}) or die $!;
+        print {$file} "$_[1]\n";
+        close $file;
+        return $ENV{MOCK_RESULT};
+    };
+}
+1;
+""")
+            env.update(MOCK_CALLS=str(self.temp/'calls'), MOCK_RESULT=str(fake))
+            cmd += ['-I', str(self.temp), '-MMockLaunch']
+        cmd += [self.temp / kit / 'install.pl', '--assistant', *args]
+        raw = command(cmd, self.temp, ok=expect, env=env)
+        return json.loads(raw) if expect else raw
+
+    def test_no_terminal_defaults_and_existing_install(self):
+        home = self.temp / "林 同学 🍎"
+        home.mkdir()
+        for kit, folder, profile in [(GEN,"My_Logbook","GENERAL"),(ISD,"ISD_2027_Spring","ISD")]:
+            reply = self.assistant(kit, home)
+            self.assertEqual(Path(reply["project"]),home/folder)
+            self.assertEqual((reply["verified"],reply["mode"],reply["profile"],reply["open"]),
+                             ("EMPTY_PROJECT","ACTIVE",profile,"NOT_REQUESTED"))
+            self.assertEqual(reply["courses"], [] if kit==GEN else ["SD5512","SD5514","SD5532","SD5538"])
+            self.assertTrue((home/folder/"AGENTS.md").is_file())
+            before = tree(home)
+            self.assertEqual(self.assistant(kit, home)["status"], "UNCHANGED")
+            self.assertEqual(tree(home), before)
+
+    def test_selected_finder_folder_and_paused_retry(self):
+        dest=self.temp / "Cafe\u0301 设计 27"
+        dest.mkdir()
+        ds=dest/".DS_Store"
+        ds.write_bytes(b'Finder metadata')
+        args=('--dest',str(dest),'--courses','sd5532，SD5512')
+        result=self.assistant(ISD, self.temp,*args)
+        self.assertTrue(Path(result["project"]).samefile(dest))
+        self.assertEqual(result["courses"],["SD5532","SD5512"])
+        self.assertEqual(ds.read_bytes(), b'Finder metadata')
+        tool=dest/'.agents/skills/isd-logbook/scripts/logbook.pl'
+        self.assertIn('PAUSED',command([PERL,tool,'mode','pause','--confirmed'],dest))
+        previous=tree(dest)
+        result=self.assistant(ISD,self.temp,*args,'--open-codex',fake=0)
+        self.assertEqual((result["status"],result["mode"],result["open"]),("UNCHANGED","PAUSED","SKIPPED"))
+        self.assertEqual(tree(dest),previous)
+        self.assertFalse((self.temp/'calls').exists())
+
+    @unittest.skipUnless(sys.platform=='darwin','macOS dispatch')
+    def test_codex_launch_success_failure_encoding_and_no_reopen(self):
+        from urllib.parse import urlsplit, parse_qs
+        for attempt, code in enumerate([0,256]):
+            home=self.temp / f"项目 + #?&% 测试 {attempt}"
+            home.mkdir()
+            args=('--open-codex','--courses','SD5532')
+            result=self.assistant(ISD,home,*args,fake=code)
+            dest=home/'ISD_2027_Spring'
+            self.assertTrue((dest/'AGENTS.md').is_file())
+            self.assertEqual(result['open'], 'REQUESTED' if not code else 'SELECT_FOLDER')
+            self.assertEqual(self.assistant(ISD,home,*args,fake=0)['open'],'SKIPPED')
+            calls=(self.temp/'calls').read_text().splitlines()
+            self.assertEqual(len(calls),attempt+1)
+            parts=urlsplit(calls[-1])
+            self.assertEqual((parts.scheme,parts.netloc,parts.path,parts.fragment),('codex','threads','/new',''))
+            self.assertEqual(parse_qs(parts.query),{'path':[str(dest)]})
+
+    def test_assistant_refuses_ambiguous_or_unavailable_targets(self):
+        dest=self.temp/"Not empty"
+        dest.mkdir()
+        (dest/'Keep').write_text("existing")
+        alias=self.temp/"Alias"
+        alias.symlink_to(dest, target_is_directory=True)
+        empty=self.temp/'Unexpected'
+        empty.mkdir()
+        (empty/'.DS_Store').symlink_to(dest/'Keep')
+        before=tree(self.temp)
+        for path in [dest, alias, empty, self.temp, self.temp/ISD/"nested",self.temp/"absent"/"nested"]:
+            self.assistant(ISD,self.temp,'--dest',str(path),expect=False)
+        for flags in [('--attach',),('--interactive',),('--verify',),('--list',),('--courses',''),('--courses','unknown')]:
+            self.assistant(ISD,self.temp,*flags,expect=False)
+        self.assistant(ISD,None,expect=False)
+        self.assertEqual(tree(self.temp),before)
+        self.assertFalse((self.temp/'ISD_2027_Spring').exists())
+
+    def test_no_permission_does_not_start_a_partial_project(self):
+        if os.geteuid()==0:
+            self.skipTest("requires unprivileged test process")
+        base=self.temp/'unwritable'
+        base.mkdir(mode=0o500)
+        try:
+            self.assistant(ISD,base,expect=False)
+            self.assistant(ISD,self.temp,'--dest',str(base),expect=False)
+            self.assertEqual(list(base.iterdir()),[])
+        finally:
+            base.chmod(0o700)
 
     def test_each_subject_and_selective_install(self):
         table = [s.split("\t") for s in (self.temp / ISD / "subjects.tsv").read_text().splitlines()]

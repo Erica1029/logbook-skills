@@ -1,15 +1,15 @@
-# Logbook · Mac 2.0.1
+# Logbook · 2.1.0 · Mac
 
-1. 解压。双击 `Start.command`。只给你选定的新文件夹安装，不要求管理员权限。
-2. 在本机 Codex 中打开终端显示的文件夹，开始新聊天。输入“$logbook 带我熟悉这里，告诉我日志在哪里”。打开 `LOGBOOK` 下的当日日记核对。
-3. 换个新聊天，仍在同一目录，说“只读，接上一次讨论”。私密和只读跳过。关闭时不会丢失已经写好的本地文件。
+这是供本机 AI 安装的空白包。无需打开终端或双击脚本。请在有本机文件权限的 Codex 里说：
 
-Mac 若拦截未签名脚本，先核实来源和校验值。可以在已解压的本目录查看源码并执行 `/usr/bin/perl ./install.pl --verify`。确认可信后也可以执行 `/usr/bin/perl ./install.pl --interactive`。无需关闭系统保护。缺少系统 Perl 时停止，无需安装第三方库。
+> 安装 https://github.com/Erica1029/logbook-skills 通用版，并打开新项目。
 
-已有项目可先阅读 project-rules.md。只有明确希望加上这些规则时才用 `/usr/bin/perl ./install.pl --dest "/absolute/existing/folder" --attach`。会追加 AGENTS.md 与 .gitignore，保留原 README 和已有交接。专用目录被占用时停止。不要用于别人共享的目录。
+默认在个人主目录下创建 `My_Logbook`。也可以明确指定一个新的空文件夹。 如果已经在 Codex 建好了空项目，可以说「装到当前空项目」。安装前确认来源、路径和记录规则。遇到系统授权提示请自行核对，只允许预期的操作。
 
-日志由能读写项目且遵守规则的本机助手写入。没有后台收集、跨平台同步或自动发布。工作目录仅属个人，系统可能同步云盘文件。分享时仅用原始空白 ZIP。
+助手会按[安装指南](https://github.com/Erica1029/logbook-skills/blob/main/INSTALL.md)核对来源、压缩包和内容，建立项目，并尝试在 Codex 打开它。若未自动打开，在 Codex 新建本地项目，选择助手返回的文件夹。请勿将解压目录当作新项目。
+
+在新项目里说「$logbook 帮我熟悉这里，记下这次设置并告诉我存在哪」。再在同一文件夹开新聊天，问「只读，找出上次的记录」。日志在 `LOGBOOK/` 下按日期和主题保存。私密、要求跳过和只读轮次不记，无后台监听。只分享空白包或仓库链接。
 
 ## English
 
-Unzip and double-click Start.command. Choose a fresh folder in Home, then open the printed path as a local Codex project. Try “$logbook show me how to pick up here tomorrow.” Check the dated Markdown file in `LOGBOOK`. Start another chat in the same folder and ask for a read-only recap. No sign-in, upload, scripts running in the background or paid API key are required by this installer. Keep your working folder private.
+Ask a local assistant with Mac file access to “Install the general edition from https://github.com/Erica1029/logbook-skills and open the new project.” No Terminal steps. Review the target and any permission prompts. If the workspace does not open, choose the returned folder as a local project in Codex. Keep your working folder private.

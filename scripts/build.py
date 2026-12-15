@@ -39,7 +39,7 @@ def chooser():
 
 
 def edition(name):
-    files = {key: read(f"scripts/{key}") for key in ("Start.command", "install.pl")}
+    files = {"install.pl": read("scripts/install.pl")}
     for key in ("project-rules.md", "log-guide.md", "quickstart.md", "SKILL.md", "agents/openai.yaml"):
         out = "README.md" if key == "quickstart.md" else f"{name}/{key}" if key in ("SKILL.md", "agents/openai.yaml") else key
         files[out] = read(f"skills/{name}/{key}")
@@ -66,7 +66,7 @@ def pack(folder, contents, executable=()):
 
 
 def build():
-    outputs = {f"{edition_name}.zip": pack(edition_name, edition(name), {"Start.command"})
+    outputs = {f"{edition_name}.zip": pack(edition_name, edition(name))
                for name, edition_name in EDITION.items()}
     outputs["SHA256SUMS"] = checksums(outputs)
     return outputs
