@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ISD Logbook · 2026/27</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#191d36;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+main{width:min(1050px,92%);margin:auto;padding:32px 0 60px}
+nav,header,.row,.filters{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+nav{border-bottom:1px solid #dfe2ef;padding-bottom:18px}nav strong{display:flex;align-items:center;letter-spacing:-.6px;font-size:20px}
+i{display:inline-block;width:20px;height:24px;border-radius:3px;background:linear-gradient(90deg,#464bf6 20%,#fff 20% 26%,#464bf6 26%);margin-right:10px}
+code,b,.path,small{font:600 13px/1.4 ui-monospace,Menlo,monospace}
+small{letter-spacing:1px;color:#646680;margin-left:12px}h1{font-size:clamp(25px,4vw,35px);letter-spacing:-1.3px;margin:0}
+header{margin:28px 0 20px}p{font-size:14px;color:#545a76;margin:5px 0}
+button,textarea{font:inherit;color:inherit}button{background:none;border:0;border-radius:8px;padding:7px 11px;font-size:14px;font-weight:500;cursor:pointer}
+button:hover{background:#e7eaff}button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid #8386fa;outline-offset:3px}
+.filters{justify-content:flex-start;gap:3px;border:1px solid #e1e4ed;border-radius:10px;background:#fff;padding:4px}
+button[aria-pressed=true]{color:#fff;background:#242842}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+#list{display:grid;gap:8px}
+label,aside{background:#fff;border-radius:12px;border:1px solid #dee2ee}
+label{display:grid;grid-template-columns:20px 84px 1fr;align-items:center;gap:12px;padding:15px 17px;cursor:pointer}
+input{accent-color:#4949e6;margin:0;width:18px;height:18px;cursor:pointer}
+label:hover{border-color:#999be9}label:has(:checked){background:#eff0ff;border-color:#caccfe}
+label:has(:checked) b,.path,#feedback{color:#4343bc}
+.name{font-size:15px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}
+.path{display:block;margin-top:4px;font-size:12px;font-weight:400;overflow-wrap:anywhere}
+aside{padding:20px;position:sticky;top:14px}
+#clear,#reset,#lang{color:#4545b8;padding:5px}#lang{border:1px solid #dcdff0;padding:4px 12px;border-radius:18px}
+textarea{width:100%;display:block;resize:vertical;border:1px solid #daddec;background:#f8f9fc;border-radius:8px;padding:12px;font:15px/1.7 ui-monospace,Menlo,monospace;margin:12px 0}
+#copy{display:block;width:100%;background:#4647ea;color:white;padding:11px;font-weight:600}
+#copy:hover{background:#3133ce}button:disabled{opacity:.45;cursor:default}
+#feedback{font-size:14px;margin:10px 0}aside p{margin-top:12px}aside p:last-child{border-top:1px solid #e6e7f0;padding-top:14px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{grid-row:1;position:static;padding:14px}textarea{height:60px;margin:8px 0}main{padding-top:17px}header{margin:18px 0 12px}label{grid-template-columns:20px 1fr;gap:4px 10px;padding:12px}.name{grid-column:2}.path{margin-top:2px}small{font-size:11px}button{padding:7px 9px}}
+</style>
+<main>
+<nav><strong><i></i>ISD Logbook <small>2026 / 27</small></strong><button id="lang">English</button></nav>
+<header><div><h1 data-text="选择课程|Choose subjects"></h1>
+<p data-text="按所选课号创建本地文件夹。实际注册请查 eStudent。|These codes set up local folders. Check enrolment in eStudent."></p></div>
+<div class="filters" role="group" aria-label="Semester">
+<button data-term="1" data-text="学期一|Term 1"></button><button data-term="2" data-text="学期二|Term 2"></button>
+<button data-term="3" data-text="学期三|Term 3"></button><button data-term="0" data-text="全部|All"></button>
+</div></header>
+<div class="layout">
+<div id="list"></div>
+<aside>
+<div class="row"><strong id="count"></strong><button id="clear" data-text="清空|Clear"></button></div>
+<textarea readonly rows="2" id="codes" aria-label="Selected subject codes"></textarea>
+<button id="copy" data-text="复制课号|Copy codes"></button>
+<div id="feedback" role="status"></div>
+<button id="reset" data-text="恢复四门示例课|Restore four sample subjects"></button>
+<p data-text="双击同一文件夹的 Start.command，在选择课程时粘贴课号。|Open Start.command in this folder and paste your codes at the subject prompt."></p>
+<p data-text="切换学期会保留选择。关闭页面后清空。|Your selection spans terms and resets when you close this page."></p>
+</aside></div>
+</main>
+<script>
+'use strict'
+const rows=/* CATALOG */[]
+const byId=id=>document.getElementById(id)
+const initial=['SD5512','SD5514','SD5532','SD5538']
+let selected=new Set(initial),term='2',en=false
+const codes=byId('codes'), feedback=byId('feedback')
+function update(){
+  const current=rows.filter(r=>selected.has(r[1])).map(r=>r[1])
+  byId('count').textContent=en?current.length+' selected':'已选 '+current.length+' 门'
+  codes.value=current.join(' ')
+  feedback.textContent=''
+  byId('copy').disabled=byId('clear').disabled=!current.length
+}
+function render(){
+  document.documentElement.lang=en?'en':'zh-Hans'
+  byId('lang').textContent=en?'中文':'English'
+  document.querySelectorAll('[data-text]').forEach(e=>e.textContent=e.dataset.text.split('|')[Number(en)])
+  document.querySelectorAll('[data-term]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.term===term)))
+  const list=byId('list')
+  list.replaceChildren()
+  if(!rows.length)list.textContent=en?'Source template. Open Choose-Courses.html in the ISD ZIP.':'这是源码模板，请打开 ISD 安装包中的选课文件。'
+  for(const [period,code,folder,sub,title] of rows){
+    if(term!=='0'&&term!==period) continue
+    const label=document.createElement('label'),input=document.createElement('input')
+    input.type='checkbox'
+    input.value=code
+    input.checked=selected.has(code)
+    input.onchange=()=>{input.checked?selected.add(code):selected.delete(code);update()}
+    const id=document.createElement('b'),name=document.createElement('span'),path=document.createElement('span')
+    id.textContent=code
+    name.className='name'
+    name.textContent=title
+    path.className='path'
+    path.textContent=sub+'/'
+    name.append(path)
+    label.append(input,id,name)
+    list.append(label)
+  }
+  update()
+}
+byId('lang').onclick=()=>{en=!en;render()}
+document.querySelectorAll('[data-term]').forEach(e=>e.onclick=()=>{term=e.dataset.term;render()})
+byId('clear').onclick=()=>{selected.clear();render()}
+byId('reset').onclick=()=>{selected=new Set(initial);term='2';render()}
+byId('copy').onclick=async()=>{
+  const value=codes.value
+  if(!value)return
+  try{
+    await navigator.clipboard.writeText(value)
+    if(codes.value===value)feedback.textContent=en?'Copied':'已复制'
+  }catch{
+    if(codes.value!==value)return
+    codes.focus();codes.select()
+    feedback.textContent=en?'Press ⌘C to copy the selected codes.':'已选中课号，按 ⌘C 复制。'
+  }
+}
+render()
+</script>
+</html>

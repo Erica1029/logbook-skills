@@ -1,0 +1,24 @@
+# Public distribution only. Keep day-to-day work out of this repository.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/README.en.md
+!/core/
+!/docs/
+!/downloads/
+!/profiles/
+!/scripts/
+!/skills/
+!/tests/
+.DS_Store
+__pycache__/
+*.pyc
+.env*
+.agents/
+.codex/
+LOGBOOK/
+00_INBOX/
+*.lock
+# The template shares a name with private LOGBOOK folders on macOS.
+!/skills/logbook/

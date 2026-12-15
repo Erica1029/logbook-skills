@@ -1,0 +1,4 @@
+interface:
+  display_name: "Logbook"
+  short_description: "按项目保存简短对话、决策和工作回顾，换聊天也能核对依据"
+  default_prompt: "用 $logbook 按当前项目的规则读回最近进度，核实依据并记录本轮简短结论。"
