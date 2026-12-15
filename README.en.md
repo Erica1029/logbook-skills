@@ -1,57 +1,58 @@
-![Logbook · Project notes in local Markdown for Codex on macOS](docs/assets/logbook-en.png)
+# Project Logbook
 
-[中文](README.md)　·　[Assistant installation guide](INSTALL.md)　·　[Checksums](downloads/SHA256SUMS)
+[中文](README.md)　·　[Installation guide](INSTALL.md)　·　[PolyU MDes ISD edition ↗](docs/isd.md)
 
-**Paste one line into a local Codex chat on your Mac.** The assistant checks the package, sets up the selected project and requests a new chat in that folder. You don’t need to use Terminal.
+**Start a new chat where your project left off.** What did we decide, why did we change it, and which file did we check? Project Logbook helps Codex on your Mac keep those answers in dated Markdown files alongside your work. Ask in a new chat or open the notes yourself.
 
-```text
-Install the ISD 27 edition of https://github.com/Erica1029/logbook-skills and open the new project.
-```
+![Fictional example. The team agreed to keep the opening slide. The local PDF was checked, but submission remains unverified.](docs/assets/example-en.png)
 
-The default folder is `~/ISD_2027_Spring`. Sample subjects are SD5512, SD5514, SD5532 and SD5538. Add “Only include SD5512 and SD5532” to customise. If you already created an empty local project, add “Use the current empty folder”.
+## Get started
 
-For portfolios, research and personal projects, choose the general edition.
+Paste this into a local Codex chat on your Mac with file and tool access. No Terminal steps.
 
 ```text
 Install the general edition of https://github.com/Erica1029/logbook-skills and open the new project.
 ```
 
-An assistant handling a bare link and “install” should consult [INSTALL.md](INSTALL.md) and confirm the edition. Use a local assistant with Mac file and tool access. Review any access or trust prompt yourself. Templates are mainly in Chinese.
+The default folder is `~/My_Logbook`. If you already selected an empty local project, add “Use the current empty folder.” Review any system access prompts yourself. If a chat doesn’t open, choose the returned folder when you create a local project. [Existing project setup](docs/usage.md#已有通用项目) is a separate opt-in. Templates are primarily in Chinese.
 
-## First use
+**Try a handoff**
 
-1. Check the path the assistant returns. If no chat opens, create a local project in Codex and choose that folder as its source. Opening a local chat does not guarantee a permanent sidebar entry.
-2. Say “We agreed to keep the intro slide. We'll decide how long it gets after rehearsal. Save a note and show me the file.”
-3. In another chat in that folder, ask “Read only. What did we settle on and what’s still open?” Compare the answer with today's `YYYY-MM-DD.md`.
+1. In the new project, say “Lead with the prototype demo in my portfolio. The cover colour is still open. Log this and show me the file.”
+2. Open another chat **in the same folder**. Ask “Read only. Check my local log for the portfolio. What did I decide and what’s still open? Show the source path.”
+3. Open the dated note in `LOGBOOK/` and check both details.
 
-The project [skill](https://learn.chatgpt.com/docs/build-skills) keeps brief notes on eligible turns, skipping private and read-only conversations. It has no background recorder.
+## Questions you can bring to a new chat
 
-## One deck, three notes
+| Project | Example |
+| --- | --- |
+| Design and portfolios | Which review comments did I adopt for the homepage? |
+| Research and writing | Which claims have sources, and what do I still need to verify? |
+| Product and engineering | Which build worked? Which device still needs a test? |
 
-![Fictional example. The team agreed to keep the opening slide. The local PDF was checked, but submission remains unverified.](docs/assets/example-en.png)
+The assistant saves one or two sentences per eligible turn, grouped by day and topic. Check important decisions and versions against the original work. Weekly and monthly extracts are filled in on subsequent writes.
 
-On an eligible turn, the assistant writes one or two sentences under the date and topic. A suggestion, a decision and a verified export have distinct meanings. Look in `LOGBOOK/` or `90_CROSS_COURSE/LOGBOOK/` for ISD.
+```text
+LOGBOOK/
+├── 2027-03-12.md    Discussions, decisions and open questions
+├── CURRENT.md       Recent notes
+├── Reviews/         Weekly and monthly extracts
+└── MEMORY.md        Project preferences you individually approved
+```
 
-- **Dated Markdown** keeps the reasoning and points back to the work.
-- **CURRENT.md** highlights recent decisions and open questions.
-- **Reviews/** holds weekly and monthly extracts, filled in on later writes.
-- **MEMORY.md** lists project preferences you explicitly approved.
+## How it works with ChatGPT Memory
 
-## How it fits with memory
+[ChatGPT Memory](https://help.openai.com/en/articles/8590148-memory-in-chatgpt) can use preferences and context to personalise replies when enabled. It may omit details. **Project Logbook** gives you dated files you can search, back up and verify in the project folder.
 
-[Context compaction](https://learn.chatgpt.com/docs/developer-commands?surface=cli) shortens the active conversation. [ChatGPT Memory](https://help.openai.com/en/articles/8590148-memory-in-chatgpt) personalises responses. [Codex Memories](https://learn.chatgpt.com/docs/customization/memories?surface=app), when enabled, can distil useful context from eligible conversations. **Logbook** keeps a separate, dated trail in your chosen folder. You can check the original file behind a decision. Compaction does not trigger a write.
+[Context compaction](https://learn.chatgpt.com/docs/developer-commands?surface=cli) shortens the active conversation. [Codex Memories](https://learn.chatgpt.com/docs/customization/memories?surface=app) can capture reusable context. The project [skill](https://learn.chatgpt.com/docs/build-skills) writes the log independently. Compaction does not trigger a write.
 
-## Course folders
+**You control what gets saved.** Say “Skip this turn” or “Pause project logging.” Private, restricted and read-only turns are skipped. No background monitoring or automatic uploads. Missing calls, interrupted writes or insufficient permissions can leave gaps. Your own cloud drive may sync project files.
 
-The optional picker lists 29 subject codes across three terms. Change the four examples to match your plans. Check enrolment in eStudent. [Course guide (中文)](docs/isd.md) · [Subject list](profiles/isd/subjects.tsv)
-
-**Share the original ZIP or repository link. Keep your working directory private.** Say “Skip this turn” or “Pause project logging” at any time. Private, restricted and read-only turns are skipped. The assistant needs write access and must invoke the skill. Interrupted or missed calls leave gaps. No background monitoring or automatic uploads. Your own cloud drive may sync project files.
-
-[Usage](docs/usage.md) · [Commands](core/guide.md) · [Build and tests](docs/verification.md)
+[Usage](docs/usage.md)　·　[Assistant instructions](INSTALL.md)　·　[Commands](core/guide.md)　·　[Build and tests](docs/verification.md)
 
 <details>
-<summary>Offline packages for your local assistant</summary>
+<summary>Backup download</summary>
 
-[General edition ↓](https://github.com/Erica1029/logbook-skills/raw/refs/heads/main/downloads/Logbook-Mac.zip) · [ISD semester edition ↓](https://github.com/Erica1029/logbook-skills/raw/refs/heads/main/downloads/ISD-Logbook-Mac.zip) · [SHA-256](downloads/SHA256SUMS)
+Have your local assistant verify the [general edition](https://github.com/Erica1029/logbook-skills/raw/refs/heads/main/downloads/Logbook-Mac.zip) against the [checksums](downloads/SHA256SUMS). Share the public link and keep your working folder private.
 
 </details>

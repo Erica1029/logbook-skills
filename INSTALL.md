@@ -11,6 +11,17 @@
 - ISD 版默认 `~/ISD_2027_Spring`，示例为 SD5512、SD5514、SD5532、SD5538。仅作为本地计划。用户指定名单时**只用那份名单**。未知或模糊课号先核实。通用版默认 `~/My_Logbook`。用户已经选定新的空项目时，直接以该目录为根，不在里面再套一层。用户已有具体要求时不要重复询问。
 - 只在明确授权的新目录或空目录安装。不可把当前会话所在的任意课程、共享目录、主目录、下载目录或源码仓库当目标。不得自动使用 `--attach`。若用户选择的目录不可写，请通过客户端申请仅此路径的访问，或请用户在 Codex 新建本地项目并选择一个可写的空文件夹。不要尝试绕开保护。
 
+### ISD 选课 · 在聊天里完成
+
+选课只用于建本地文件夹。使用同一提交的 [课程清单](profiles/isd/subjects.tsv)，安装前核对所选课号与包内 `subjects.tsv` 一致。用户已明确选择时，直接按以下规则处理，不要强制走菜单。
+
+- **默认**　请求 ISD 27 但没有另外选课，或说「默认」，使用 SD5512、SD5514、SD5532、SD5538。无需逐门确认。
+- **改一两门**　按用户指定的起始名单增减或替换。没有指定起始名单时，以默认四门为起点。「SD5514 换成 SD5413」的最终名单是 `SD5512,SD5532,SD5538,SD5413`。「默认再加 SD5414」最终有五门。
+- **指定全名单**　「只选」、直接给出完整名单，或从离线选择器复制的课号，均仅创建所列课程，绝不补齐默认四门。
+- **想先看菜单**　先列 [春季 12 门](docs/isd.md) 的编号、课号、英文名，标明 01–04 为默认选项。可回复「默认」或「只选 01 03 04 07」。列完等待回复，不提前创建项目。其他学期按需列出。编号始终是清单中从 1 起的原始行号，筛选后不重新编号。若用户想勾选，先核验并解压安装包，再打开包内的 `Choose-Courses.html`，收到粘贴的课号后继续。仓库中的 HTML 源模板缺少构建时注入的数据。
+- **安装前**　把选择转换为去重后的完整课号列表。新选择按清单顺序传入 `--courses`，不把增减指令或自然语言直接交给程序。已有同配置时保留原顺序。空选择、冲突、编号越界、课名不唯一或不在清单时先核实，不能回退到默认。已安装项目增删课程需另行核对，禁止覆盖重装。
+- **安装后**　向用户显示最终课号和目录，并提示在同项目新聊天按[读回示例](docs/isd.md#怎么知道记住了)核对。不得自动写入演示记录。
+
 ## 2　取得并核实安装包
 
 1. 从用户指定的 `Erica1029/logbook-skills` 官方仓库解析 `main` 当前提交，固定完整 SHA。通过 GitHub 连接器或公开只读 HTTPS 取得同一提交的 `INSTALL.md`、`downloads/SHA256SUMS` 和对应 ZIP。无需账号、Git、Homebrew 或 Python。直连格式为 `https://raw.githubusercontent.com/Erica1029/logbook-skills/<commit>/downloads/<filename>`。网络受限时可使用用户提供的同版 ZIP 和可信独立校验值。无法核实来源就停止。
@@ -46,4 +57,4 @@
 
 ## English for local assistants
 
-For an explicit installation request, use the user's Mac and the selected edition only. Disclose the project-local short notes and privacy exclusions. Resolve ambiguity once, including whether to open the project. Pin the repository commit, verify the archive against the table and checksums, inspect its contents, then use the offline installer as described above. Never ask a student to use Terminal. Report the verified path and status. An open request does not prove the folder is registered or pinned. If local access is unavailable, ask the user to continue in a local Codex chat.
+For an explicit installation request, use the user's Mac and the selected edition only. Disclose the project-local short notes and privacy exclusions. Resolve ambiguity once, including whether to open the project. Use the four defaults for ISD unless the user specifies changes. For menu requests, display the original course numbers, wait for the selection, then pass the full list of validated codes. Pin the repository commit, verify the archive against the table and checksums, inspect its contents, then use the offline installer as described above. Never ask a student to use Terminal. Report the verified path and status. An open request does not prove the folder is registered or pinned. If local access is unavailable, ask the user to continue in a local Codex chat.

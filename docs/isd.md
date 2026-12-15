@@ -1,12 +1,85 @@
-# ISD · 用自己选的课开始
+# ISD Logbook · PolyU MDes
 
-[回到首页](../README.md)　·　[ISD Mac 版](https://github.com/Erica1029/logbook-skills/raw/refs/heads/main/downloads/ISD-Logbook-Mac.zip)　·　[课程数据](../profiles/isd/subjects.tsv)
+**2027 Spring**　·　Mac 版 Codex　·　[其他项目用通用版](../README.md)
 
-![离线课程选择界面。可跨学期挑选、复制课号和预览每门课的专项目录。](assets/courses.png)
+上次 Studio 评图，老师提了哪些建议？小组采纳了哪几条？下次汇报该从哪一版接着改？ISD Logbook 帮你把讨论摘要、待确认的问题和文件线索按课号与日期保存在自己的 Mac 上。队友照常用 Figma，无需跟着安装或填表。
 
-在 Mac 本地 Codex 里说「安装 https://github.com/Erica1029/logbook-skills 的 ISD 27 版，并打开新项目」。可以直接补充课号，或打开备用包的 `Choose-Courses.html` 勾选后把课号发给助手。默认四门为 SD5512、SD5514、SD5532、SD5538。
+[ChatGPT Memory](https://help.openai.com/en/articles/8590148-memory-in-chatgpt) 能参考你的偏好和相关背景，未必保留每次讨论的细节。Logbook 多留一份你能亲自打开的 Markdown 记录，换聊天也能核对。**只分享本页链接，保留自己的学习目录。**
 
-## 选课范围
+## 直接安装推荐四门
+
+在能读写本机文件的 **Mac 版 Codex** 里发这句话，无需操作终端。想换课的话，发送前先看下一节。
+
+```text
+安装 https://github.com/Erica1029/logbook-skills 的 ISD 27 版，用默认四门课，并打开新项目。
+```
+
+| 默认 | 课程 | 文件夹里重点记什么 |
+| --- | --- | --- |
+| 01 · SD5512 | Prototyping and Scripting | 原型、脚本、运行方法 |
+| 02 · SD5514 | Advanced Visualisation and Interaction | 数据口径、图表、交互验证 |
+| 03 · SD5532 | Lab Studies in Intelligent Systems Construction | 实验条件、结果、复现步骤 |
+| 04 · SD5538 | ISD Specialism Studio | 评图反馈、小组决定、版本 |
+
+默认创建 `~/ISD_2027_Spring`。系统如需访问确认，由你核对。没有自动打开时，在 Codex 新建本地项目，选择助手给出的文件夹。这里选的是**本机目录模板**，正式注册和上课安排以 eStudent 为准。
+
+## 想选别的课？
+
+**知道课号**　把安装句里的「用默认四门课」换成以下任意一句。
+
+| 你想做什么 | 直接说 |
+| --- | --- |
+| 换一门 | 把默认的 SD5514 换成 SD5413，其他三门不变 |
+| 加一门 | 默认四门再加 SD5414 |
+| 自己组合 | 只建 SD5512 和 SD5532 |
+
+**不记得课号**　把这句发给 Codex，等它列出本学期的 12 个选项，再回编号。
+
+```text
+帮我安装 https://github.com/Erica1029/logbook-skills 的 ISD 27 版。先列出第二学期的课程让我选，等我回复编号后再安装并打开项目。
+```
+
+回复「默认」选前四门。回复「只选 01 03 04 07」会保留原型、实验和 Studio，第四门选 SD5413。只需回复最终组合。
+
+<details>
+<summary>另外 8 门课 · 展开看编号和英文名</summary>
+
+| 编号 | 课号 | 课程 |
+| --- | --- | --- |
+| 05 | SD5116 | Design for Transformation |
+| 06 | SD5117 | Innovate with Lifestyle and Culture |
+| 07 | SD5413 | Socio-Technical Service Ecosystem |
+| 08 | SD5414 | Systemic Innovation and Designing Future Services |
+| 09 | SD5712 | Design for Change |
+| 10 | SD5717 | Territories, Societies, and Spatial Complexes |
+| 11 | SD5432 | Lab Studies in Data-Driven Service Design |
+| 12 | SD5732 | Lab Studies in Applied Technologies for Territorial Design |
+
+</details>
+
+<details>
+<summary>更喜欢勾选？可以用安装包自带的离线选课页</summary>
+
+请助手校验 [ISD 安装包](https://github.com/Erica1029/logbook-skills/raw/refs/heads/main/downloads/ISD-Logbook-Mac.zip) 后，先打开包内的 `Choose-Courses.html`，等你选完再安装。默认勾选四门，可切换学期。点「复制课号」，贴回同一个聊天。下图是界面预览。
+
+![本机选课页预览。默认勾选前四门，右侧可以复制课号。](assets/courses.png)
+
+</details>
+
+## 怎么知道记住了？
+
+1. 在新项目里说「记一条练习，演示代号叫蓝鲸，视频时长还没定。写入本地日志，告诉我文件路径。」
+2. 在**同一个项目另开新聊天**，问「只读查本地日志，上次练习的演示代号是什么？还有什么没定？给出日期和文件路径。」
+3. 核对回答里有「蓝鲸」和「时长未定」，再打开 `90_CROSS_COURSE/LOGBOOK/YYYY-MM-DD.md` 确认原文。只有聊天答对、找不到对应文件，仍需检查。
+
+没找到时，先核对打开的是助手返回的学期目录，再说「只读检查 isd-logbook 是否可用、是否暂停，以及最近一次成功写入的路径」。[常见问题](usage.md) · [安装助手指引](../INSTALL.md)
+
+记录由本机助手执行，每次允许记录的对话留一两句摘要。私密、受限、只读和要求跳过的轮次不记。不会监听其他聊天、读取队友进度或自动上传。权限不足、未调用或中断时可能漏记。电脑的云盘设置仍可能同步文件。
+
+<details>
+<summary>其他学期与来源 · 三个学期共 29 个课号</summary>
+
+[课程数据](../profiles/isd/subjects.tsv)
 
 目录按 School of Design 的 *MDes Suggested Study Plan (2026/27) · Intelligent Systems Design* 2026 年 8 月 10 日版整理，英文课名对照[学院公开课程结构](https://www.polyu.edu.hk/sd/study/tpg/intelligent-systems-design/programme-structure/?sc_lang=en)。安装包只含课号、标题与本工具的整理建议。未收录学院文件、课件、个人课表、学生或小组资料。
 
@@ -17,6 +90,8 @@
 | 第三学期 · 2 门 | SD5009、SD5539 |
 
 同一课号出现在不同类别只建一份。这里按这版建议表的学期栏列出，官网列出的其他科目不会被猜测分配到某学期。示例没有替你判断毕业要求。计划表对 SD5513 和 SD5514 有择一安排。SD5514 列出 SD5511 先修，SD5532 列出 SD5008、SD5531 先修及 SD5512 同修。实际适用条件、开课和选课结果请复核学院最新要求及 eStudent。
+
+</details>
 
 ## 一周怎么用
 
@@ -59,4 +134,4 @@
 
 ## 安装之后
 
-安装器只建立新工作区，重复安装同版本同选择不覆盖已有内容。学期中改选时先保留原目录，要求助手核对学校证据并单独安排增补。不要用重装覆盖旧学期。没有许可的客户材料、访谈、原始个人数据和作答限制内容均跳过。
+以上换课示例用于第一次安装。安装器只建立新工作区，重复安装同版本同选择不覆盖已有内容。学期中改选时先保留原目录，要求助手核对学校证据并单独安排增补。不要用重装覆盖旧学期。没有许可的客户材料、访谈、原始个人数据和作答限制内容均跳过。
